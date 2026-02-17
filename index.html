@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Diseñador experto de cocinas. Introduce las medidas de tu cocina y obtén diseños optimizados con presupuesto detallado." />
+  <title>CocinaDesigner — Tu Diseñador de Cocinas Experto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🍳</span>
+        <span class="logo-text">Cocina<strong>Designer</strong></span>
+      </div>
+      <nav>
+        <a href="#medidas" class="nav-link">Medidas</a>
+        <a href="#disenos" class="nav-link">Diseños</a>
+        <a href="#presupuesto" class="nav-link">Presupuesto</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <div class="hero-content">
+      <h1>Diseña tu cocina <span class="gradient-text">perfecta</span></h1>
+      <p class="hero-subtitle">Dibuja la forma exacta de tu cocina — rectangular, en L o irregular — y nuestro motor
+        experto generará los mejores diseños.</p>
+      <a href="#medidas" class="btn btn-primary btn-large">
+        <span>Empezar diseño</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-icon">📐</div>
+        <h3>Cualquier forma</h3>
+        <p>Rectangular, en L, pentagonal o irregular</p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">🧠</div>
+        <h3>Diseño experto</h3>
+        <p>Motor que optimiza distribución y ergonomía</p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-icon">💰</div>
+        <h3>3 presupuestos</h3>
+        <p>Económico, medio y premium comparados</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Measurements Section — Polygon Editor -->
+  <section id="medidas">
+    <div class="section-header">
+      <span class="section-badge">Paso 1</span>
+      <h2>Define tu cocina</h2>
+      <p>Dibuja la forma de tu habitación editando los vértices. Puedes usar una plantilla o crear una forma libre.</p>
+    </div>
+
+    <div class="editor-layout">
+      <!-- Polygon Canvas Editor -->
+      <div class="editor-canvas-area">
+        <div class="editor-toolbar">
+          <span class="toolbar-title">Plano de la habitación</span>
+          <div class="toolbar-actions">
+            <button id="preset-rect" class="btn-sm" title="Rectángulo">▭ Rectángulo</button>
+            <button id="preset-lshape" class="btn-sm" title="Forma en L">⌐ En L</button>
+            <button id="preset-pentagon" class="btn-sm active" title="Pentágono (tu cocina)">⬠ Pentágono</button>
+            <button id="add-vertex-btn" class="btn-sm btn-accent" title="Añadir vértice">+ Vértice</button>
+            <button id="remove-vertex-btn" class="btn-sm btn-danger" title="Eliminar último vértice">− Vértice</button>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="editor-canvas" width="700" height="550"></canvas>
+          <div id="editor-tooltip" class="canvas-tooltip"></div>
+        </div>
+        <p class="editor-hint">💡 Arrastra los vértices para ajustar la forma. Las medidas se calculan automáticamente.
+        </p>
+      </div>
+
+      <!-- Right Panel: Wall details + openings -->
+      <div class="editor-sidebar">
+        <!-- Wall measurements table -->
+        <div class="form-group-card">
+          <div class="form-group-title">
+            <span class="form-icon">📏</span>
+            <h3>Paredes</h3>
+          </div>
+          <div id="walls-table" class="walls-table"></div>
+        </div>
+
+        <!-- Room height -->
+        <div class="form-group-card">
+          <div class="form-group-title">
+            <span class="form-icon">📐</span>
+            <h3>Altura del techo</h3>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="room-height">Alto (cm)</label>
+              <input type="number" id="room-height" value="256" min="220" max="350" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Openings (Doors & Windows) -->
+        <div class="form-group-card">
+          <div class="form-group-title">
+            <span class="form-icon">🚪</span>
+            <h3>Puertas y ventanas</h3>
+          </div>
+          <div id="openings-list" class="openings-list"></div>
+          <div class="openings-actions">
+            <button id="add-door-btn" class="btn-sm btn-accent">+ 🚪 Puerta</button>
+            <button id="add-window-btn" class="btn-sm btn-accent">+ 🪟 Ventana</button>
+          </div>
+        </div>
+
+        <!-- Price Range -->
+        <div class="form-group-card">
+          <div class="form-group-title">
+            <span class="form-icon">💎</span>
+            <h3>Gama preferida</h3>
+          </div>
+          <div class="price-range-selector">
+            <label class="price-option">
+              <input type="radio" name="priceRange" value="economic" />
+              <div class="price-option-card">
+                <span class="price-emoji">🏷️</span>
+                <strong>Económica</strong>
+              </div>
+            </label>
+            <label class="price-option">
+              <input type="radio" name="priceRange" value="medium" checked />
+              <div class="price-option-card">
+                <span class="price-emoji">⭐</span>
+                <strong>Media</strong>
+              </div>
+            </label>
+            <label class="price-option">
+              <input type="radio" name="priceRange" value="premium" />
+              <div class="price-option-card">
+                <span class="price-emoji">👑</span>
+                <strong>Premium</strong>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary btn-large btn-full">
+          <span>🧠 Generar diseños expertos</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Designs Section -->
+  <section id="disenos" class="hidden-section">
+    <div class="section-header">
+      <span class="section-badge">Paso 2</span>
+      <h2>Diseños generados</h2>
+      <p>Nuestro motor ha evaluado las distribuciones óptimas para tu espacio.</p>
+    </div>
+    <div id="designs-tabs" class="designs-tabs"></div>
+    <div class="view-toggle">
+      <button id="view-2d-btn" class="view-btn active">📐 Plano 2D</button>
+      <button id="view-3d-btn" class="view-btn">🧊 Vista 3D</button>
+    </div>
+
+    <div class="design-viewport">
+      <div id="scene-container" class="scene-container">
+        <!-- 2D View -->
+        <div id="view-2d-content" class="scene-2d">
+          <canvas id="kitchen-canvas" width="800" height="600"></canvas>
+          <div id="canvas-tooltip" class="canvas-tooltip"></div>
+        </div>
+        <!-- 3D View -->
+        <div id="view-3d-content" class="scene-3d hidden-view"></div>
+      </div>
+      <div id="design-info" class="design-info-panel"></div>
+    </div>
+  </section>
+
+  <!-- Recommendations Section -->
+  <section id="recomendaciones" class="hidden-section">
+    <div class="section-header">
+      <span class="section-badge">Consejos</span>
+      <h2>Recomendaciones de interiorismo</h2>
+    </div>
+    <div id="recommendations-list" class="recommendations-grid"></div>
+  </section>
+
+  <!-- Budget Section -->
+  <section id="presupuesto" class="hidden-section">
+    <div class="section-header">
+      <span class="section-badge">Paso 3</span>
+      <h2>Presupuesto detallado</h2>
+      <p>Comparativa de las tres gamas de precio para tu diseño seleccionado.</p>
+    </div>
+    <div id="budget-container" class="budget-container"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>CocinaDesigner © 2026 — Motor de diseño experto de interiores</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
